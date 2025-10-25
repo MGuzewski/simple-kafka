@@ -1,0 +1,37 @@
+version: '3.8'
+services:
+  kafka:
+    image: bitnami/kafka:3.7
+    container_name: demo-kafka
+    ports:
+      - "9092:9092"
+      - "9093:9093"
+      - "9094:9094"
+    environment:
+      KAFKA_CFG_NODE_ID: 0
+      KAFKA_KRAFT_CLUSTER_ID: kraft-cluster
+      KAFKA_CFG_PROCESS_ROLES: controller,broker
+      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: 0@kafka:9094
+      KAFKA_CFG_LISTENERS: >-
+        PLAINTEXT://:9092,
+        SASL_PLAINTEXT://:9093,
+        CONTROLLER://:9094
+      KAFKA_CFG_ADVERTISED_LISTENERS: >-
+        PLAINTEXT://localhost:9092,
+        SASL_PLAINTEXT://localhost:9093
+      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: >-
+        PLAINTEXT:PLAINTEXT,
+        SASL_PLAINTEXT:SASL_PLAINTEXT,
+        CONTROLLER:PLAINTEXT
+      KAFKA_CFG_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CFG_SASL_ENABLED_MECHANISMS: SCRAM-SHA-256
+      KAFKA_CFG_SASL_MECHANISM_INTER_BROKER_PROTOCOL: SCRAM-SHA-256
+      KAFKA_ENABLE_SASL_AUTHENTICATION: "yes"
+      KAFKA_CLIENT_USERS: someUser
+      KAFKA_CLIENT_PASSWORDS: someUser
+    volumes:
+      - kafka_data:/bitnami/kafka
+
+volumes:
+  kafka_data:
